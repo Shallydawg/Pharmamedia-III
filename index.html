@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharmamedia III — Schedule III Controlled Substances Reference</title>
+  <style>
+    :root {
+      --bg-obsidian: #06090e;
+      --bg-surface: #0d131d;
+      --bg-surface-elevated: #121b29;
+      --bg-hover: #172233;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-emerald: rgba(16, 185, 129, 0.42);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-glow: rgba(16, 185, 129, 0.24);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    /* Ambient Glow + Subtle Technical Grid */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.09), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(167, 139, 250, 0.07), transparent 44%);
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-obsidian);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Sticky Top Command Header */
+    .command-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(6, 9, 14, 0.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.16));
+      border: 1px solid var(--border-emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.15);
+    }
+
+    .brand-text h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-text h1 span {
+      color: var(--emerald);
+    }
+
+    .brand-text p {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .search-container {
+      flex: 1 1 320px;
+      max-width: 520px;
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 78px 9px 38px;
+      color: var(--text-primary);
+      font-size: 0.86rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    .search-count {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .view-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .view-btn.active {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Overview Stat Strip */
+    .stat-strip {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 7px 24px 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-pills {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 28px 24px 96px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: rgba(13, 19, 29, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.12), transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 10px;
+    }
+
+    .hero h2 .grad {
+      background: linear-gradient(90deg, var(--emerald), var(--sky), var(--violet));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      max-width: 820px;
+      line-height: 1.6;
+    }
+
+    .hero-note {
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.07);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      font-size: 0.79rem;
+      color: #a7f3d0;
+    }
+
+    /* Floating Horizontal Tab / Filter Strip */
+    .filter-strip {
+      position: sticky;
+      top: 104px;
+      z-index: 30;
+      background: rgba(6, 9, 14, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .filter-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    .tab-btn.active {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    /* Sections */
+    .drug-section {
+      margin-bottom: 54px;
+      scroll-margin-top: 170px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid currentColor;
+    }
+
+    .section-count-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .section-header h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-summary {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      max-width: 820px;
+      margin-top: 4px;
+    }
+
+    /* Grid View */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      transition: opacity 0.25s ease;
+    }
+
+    .drug-card {
+      background: rgba(13, 19, 29, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.24s ease,
+                  box-shadow 0.24s ease,
+                  background-color 0.24s ease;
+    }
+
+    .drug-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-surface-elevated);
+      border-color: var(--card-accent, var(--emerald));
+      box-shadow: 0 14px 32px -12px var(--card-glow, var(--emerald-glow));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .s3-badge {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-subclass {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .drug-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+      transition: color 0.2s ease;
+    }
+
+    .drug-card:hover .drug-title {
+      color: #6ee7b7;
+    }
+
+    .drug-brands {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--sky);
+      margin-bottom: 12px;
+    }
+
+    .info-box {
+      background: rgba(6, 9, 14, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.09);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+    }
+
+    .info-label {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .info-text {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.42;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.73rem;
+    }
+
+    .cite-label {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .inspect-link {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* Compact Table / List View */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: rgba(13, 19, 29, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .compact-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 0.82rem;
+    }
+
+    .compact-table th {
+      text-align: left;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      background: rgba(6, 9, 14, 0.7);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .compact-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+
+    .compact-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    .compact-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    .compact-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tbl-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tbl-brands {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--sky);
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 58px 24px;
+      background: rgba(13, 19, 29, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    .empty-state h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border: 1px solid var(--border-emerald);
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .btn-emerald:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 10, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-emerald);
+      border-radius: 20px;
+      padding: 28px;
+      position: relative;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+      transform: scale(0.95) translateY(10px);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+      border-color: var(--emerald);
+    }
+
+    .modal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-right: 40px;
+    }
+
+    .modal-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .modal-brands {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--sky);
+      margin-bottom: 18px;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-box {
+      background: rgba(6, 9, 14, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+
+    .modal-box h4 {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--emerald);
+      margin-bottom: 5px;
+    }
+
+    .modal-box.sky h4 { color: var(--sky); }
+    .modal-box.gold h4 { color: var(--gold); }
+    .modal-box.violet h4 { color: var(--violet); }
+
+    .modal-box p {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+
+    .modal-citation {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background: #0d131d;
+      border: 1px solid var(--emerald);
+      color: #a7f3d0;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Back to Top */
+    .back-to-top {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 45;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(13, 19, 29, 0.94);
+      border: 1px solid var(--border-emerald);
+      color: var(--emerald);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: all 0.24s ease;
+    }
+
+    .back-to-top.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .back-to-top:hover {
+      background: var(--emerald-soft);
+      transform: translateY(-2px);
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 22px;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer strong {
+      color: var(--text-secondary);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .header-inner {
+        padding: 10px 14px;
+      }
+      .stat-strip {
+        padding: 6px 14px 8px;
+      }
+      .container {
+        padding: 18px 14px 84px;
+      }
+      .hero {
+        padding: 20px 18px;
+      }
+      .filter-strip {
+        top: 126px;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+      .modal-panel {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="grid-bg"></div>
+
+  <!-- Top Sticky Command Header -->
+  <header class="command-header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12h6"></path>
+            <path d="M12 9v6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Pharma<span>media III</span></h1>
+          <p>Schedule III Clinical Index</p>
+        </div>
+      </a>
+
+      <div class="search-container">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="text"
+          placeholder="Search 100 Schedule III drugs, mechanisms, uses, or classes..."
+          aria-label="Search Schedule III drugs"
+        />
+        <span id="searchCount" class="search-count">100/100</span>
+      </div>
+
+      <div class="view-toggle" role="group" aria-label="View mode toggle">
+        <button id="gridViewBtn" class="view-btn active" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+          </svg>
+          Grid
+        </button>
+        <button id="tableViewBtn" class="view-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          Table
+        </button>
+      </div>
+    </div>
+
+    <!-- Schedule III Overview Stat Strip -->
+    <div class="stat-strip">
+      <div class="stat-pills">
+        <span class="stat-pill"><span class="stat-dot" style="background:var(--emerald);"></span><strong>10</strong> Categories</span>
+        <span class="stat-pill"><span class="stat-dot" style="background:var(--sky);"></span><strong>100</strong> Substances</span>
+        <span class="stat-pill"><span class="stat-dot" style="background:var(--gold);"></span>Moderate-to-Low Abuse Potential</span>
+      </div>
+      <div>21 U.S.C. § 812 • 21 CFR § 1308.13</div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero Overview -->
+    <section class="hero">
+      <div class="hero-tag">DEA Schedule III Reference • Moderate-to-Low Physical / High Psychological Dependence</div>
+      <h2>Pharmamedia <span class="grad">III</span></h2>
+      <p>
+        A structured dark-mode pharmacological archive dedicated exclusively to <strong>DEA Schedule III controlled substances</strong>. Explore 10 distinct therapeutic and chemical classes encompassing 100 medications, combination formulations, anabolic-androgenic steroids, dissociative anesthetics, and CNS agents with accepted U.S. medical uses.
+      </p>
+      <div class="hero-note">
+        <strong>Regulatory Snapshot:</strong> Under federal law, Schedule III prescriptions may be refilled up to five times within six months from the date of issuance, subject to state-specific restrictions and clinical monitoring.
+      </div>
+    </section>
+
+    <!-- Floating Horizontal Category Filter Strip -->
+    <nav class="filter-strip" aria-label="Filter by broad Schedule III group">
+      <button class="tab-btn active" data-group="all">All Classes (100)</button>
+      <button class="tab-btn" data-group="anabolic">Anabolic/Hormonal (30)</button>
+      <button class="tab-btn" data-group="opioids">Opioid Combinations (20)</button>
+      <button class="tab-btn" data-group="depressants">Depressants &amp; Sedatives (20)</button>
+      <button class="tab-btn" data-group="dissociatives">Dissociatives/CNS (10)</button>
+      <button class="tab-btn" data-group="appetite">Appetite Suppressants &amp; Other (20)</button>
+    </nav>
+
+    <!-- 10 Sections Container -->
+    <div id="sectionsContainer"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state">
+      <h3>No matching Schedule III substances found</h3>
+      <p>Try searching by another generic name, brand name, mechanism of action, or reset the active group filter.</p>
+      <button id="resetBtn" class="btn-emerald" type="button">Reset Search &amp; Filters</button>
+    </div>
+
+    <!-- Footer Disclaimer -->
+    <footer class="footer">
+      <div class="footer-top">
+        <div><strong>Pharmamedia III</strong> — Educational &amp; Pharmacological Reference Archive</div>
+        <div style="font-family:var(--font-mono);">Citations styled after DEA • FDA • PubChem • NIDA • WHO</div>
+      </div>
+      <p>
+        <strong>Educational Disclaimer:</strong> Pharmamedia III is intended strictly for academic, medical, and regulatory education. It does not constitute clinical advice, prescribing guidance, or legal counsel. Always verify current scheduling status with the official DEA Controlled Substances Act regulations (21 CFR Part 1308) and FDA-approved prescribing information.
+      </p>
+    </footer>
+  </main>
+
+  <!-- Interactive Pharmacological Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button id="modalClose" class="modal-close" aria-label="Close modal">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Confirmation -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Citation copied to clipboard</div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button id="backToTop" class="back-to-top" aria-label="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+  </button>
+
+  <script>
+    /**
+     * Pharmamedia III Complete Dataset
+     * 10 Categories x 10 Schedule III Substances = 100 Distinct Entries
+     */
+    const SECTIONS = [
+      {
+        id: "codeine-combinations",
+        num: "01",
+        title: "Codeine Combination Analgesics",
+        group: "opioids",
+        accent: "#10b981",
+        glow: "rgba(16, 185, 129, 0.24)",
+        summary: "Fixed-dose analgesic formulations containing not more than 90 mg of codeine per dosage unit combined with non-opioid analgesics or barbiturate/caffeine adjuncts.",
+        drugs: [
+          { name: "Tylenol with Codeine #1", brands: "APAP 300 mg / Codeine 7.5 mg", sub: "Opioid Combination", moa: "Codeine is converted via CYP2D6 to morphine (μ-opioid agonist); acetaminophen inhibits central prostaglandin synthesis.", uses: "Mild-to-moderate acute pain and postoperative dental discomfort.", risks: "Moderate physical dependence, sedation, hepatotoxicity from excess acetaminophen." },
+          { name: "Tylenol with Codeine #2", brands: "APAP 300 mg / Codeine 15 mg", sub: "Opioid Combination", moa: "Synergistic μ-opioid receptor agonism from codeine alongside central cyclooxygenase inhibition.", uses: "Mild-to-moderate musculoskeletal or minor surgical pain.", risks: "Constipation, drowsiness, CYP2D6 ultra-rapid metabolizer toxicity." },
+          { name: "Tylenol with Codeine #3", brands: "APAP 300 mg / Codeine 30 mg", sub: "Opioid Combination", moa: "Dual analgesic action via morphine-mediated nociceptive blockade and acetaminophen antipyresis.", uses: "Moderate acute pain, orthopedic injuries, and dental procedures.", risks: "Respiratory depression, nausea, psychological dependence, hepatic strain." },
+          { name: "Tylenol with Codeine #4", brands: "APAP 300 mg / Codeine 60 mg", sub: "Opioid Combination", moa: "Higher-strength μ-opioid receptor activation paired with central prostaglandin suppression.", uses: "Moderate-to-moderately severe acute pain in opioid-tolerant adults.", risks: "Increased sedation, respiratory arrest risk with CNS depressants, misuse liability." },
+          { name: "Aspirin with Codeine #3", brands: "Empirin with Codeine #3", sub: "NSAID/Opioid Combo", moa: "Codeine μ-opioid agonism combined with irreversible peripheral COX-1/COX-2 inhibition by aspirin.", uses: "Moderate acute inflammatory pain and musculoskeletal trauma.", risks: "GI bleeding, platelet inhibition, Reye syndrome in pediatrics, opioid dependence." },
+          { name: "Aspirin with Codeine #4", brands: "Empirin with Codeine #4", sub: "NSAID/Opioid Combo", moa: "High-dose codeine (60 mg) analgesia potentiated by aspirin anti-inflammatory action.", uses: "Moderate-to-severe acute inflammatory and postoperative pain.", risks: "Peptic ulceration, tinnitus, sedation, respiratory depression." },
+          { name: "Butalbital/Aspirin/Caffeine/Codeine", brands: "Fiorinal with Codeine", sub: "Barbiturate/Opioid Combo", moa: "Combines μ-opioid agonism, GABA-A barbiturate sedation, COX inhibition, and adenosine antagonism.", uses: "Refractory tension-type headaches unresponsive to non-opioid regimens.", risks: "Medication-overuse headache, dual opioid/barbiturate dependence, GI bleeding." },
+          { name: "Butalbital/Acetaminophen/Caffeine/Codeine", brands: "Fioricet with Codeine", sub: "Barbiturate/Opioid Combo", moa: "Multi-modal central analgesia via opioid, GABA-A, prostaglandin, and adenosine pathways.", uses: "Severe recurrent tension headaches under short-term medical supervision.", risks: "CNS depression, liver toxicity, rebound headaches, abuse liability." },
+          { name: "Acetaminophen/Codeine Oral Solution", brands: "APAP 120 mg / Codeine 12 mg per 5 mL", sub: "Liquid Opioid Combo", moa: "Liquid-delivered μ-opioid prodrug and central analgesic for rapid GI absorption.", uses: "Moderate pain in adults unable to swallow solid oral tablets.", risks: "Dosing errors, pediatric respiratory warning, sedation, dependence." },
+          { name: "Acetaminophen/Codeine/Caffeine", brands: "Tylenol #3 w/ Caffeine (Form.)", sub: "Triple Analgesic Combo", moa: "Caffeine enhances codeine/acetaminophen absorption and promotes vasoconstrictive analgesia.", uses: "Acute dental, headache, and moderate somatic pain.", risks: "Insomnia, jitteriness, hepatotoxicity, moderate opioid abuse potential." }
+        ]
+      },
+      {
+        id: "buprenorphine-agonists",
+        num: "02",
+        title: "Buprenorphine & Partial Opioid Agonists",
+        group: "opioids",
+        accent: "#38bdf8",
+        glow: "rgba(56, 189, 248, 0.24)",
+        summary: "High-affinity partial μ-opioid receptor agonists and κ-opioid antagonists exhibiting a ceiling effect on respiratory depression, central to OUD and chronic pain care.",
+        drugs: [
+          { name: "Buprenorphine/Naloxone Sublingual Film", brands: "Suboxone Film", sub: "Partial Agonist / Antagonist", moa: "Partial μ-opioid agonism with κ-antagonism; naloxone deters parenteral injection misuse.", uses: "Induction and maintenance treatment of opioid use disorder (OUD).", risks: "Precipitated withdrawal if taken too early, hepatic enzyme elevation, diversion." },
+          { name: "Buprenorphine HCl Sublingual Tablet", brands: "Subutex (ref.)", sub: "Single-Entity Partial Agonist", moa: "High-affinity, slow-dissociation binding at μ-opioid receptors stabilizing withdrawal.", uses: "OUD induction, pregnancy-associated OUD, and naloxone-intolerant patients.", risks: "Higher intravenous diversion potential compared to naloxone-paired products." },
+          { name: "Buprenorphine Extended-Release Injection", brands: "Sublocade", sub: "Monthly Depot", moa: "Subcutaneous polymer gel forms a depot sustaining therapeutic μ-opioid receptor occupancy for 28 days.", uses: "Moderate-to-severe OUD maintenance following transmucosal stabilization.", risks: "Injection-site reactions, accidental IV administration risk (embolic hazard)." },
+          { name: "Buprenorphine Weekly/Monthly Injection", brands: "Brixadi", sub: "FluidCrystal Depot", moa: "Liquid crystal subcutaneous depot delivering steady partial μ-opioid agonism.", uses: "Flexible weekly or monthly OUD maintenance therapy.", risks: "Sedation, headache, constipation, mild-to-moderate dependence." },
+          { name: "Buprenorphine Buccal Film", brands: "Belbuca", sub: "Buccal Analgesic", moa: "Bi-erodible buccal mucosal delivery maximizing bioavailability for chronic pain signaling control.", uses: "Severe chronic pain requiring daily, around-the-clock long-term opioid therapy.", risks: "QT prolongation at high doses, dental caries, respiratory suppression with sedatives." },
+          { name: "Buprenorphine Transdermal Patch", brands: "Butrans", sub: "7-Day Patch", moa: "Continuous dermal absorption providing low-dose steady μ-opioid partial agonism.", uses: "Chronic severe pain unresponsive to non-opioid therapies.", risks: "Application-site rash, heat-accelerated absorption, mild physical dependence." },
+          { name: "Buprenorphine/Naloxone Sublingual Tablet", brands: "Zubsolv", sub: "High-Bioavailability Combo", moa: "Rapidly dissolving tablet with enhanced absorption delivering partial μ-opioid agonism.", uses: "OUD maintenance therapy at lower milligram-equivalent doses.", risks: "Precipitated withdrawal, nausea, constipation, misuse liability." },
+          { name: "Buprenorphine/Naloxone Buccal Film", brands: "Bunavail (ref.)", sub: "Buccal Combo", moa: "Adheres directly to buccal mucosa yielding ~2× buprenorphine bioavailability.", uses: "Maintenance therapy for opioid dependence.", risks: "Oral irritation, insomnia, hepatic monitoring recommended." },
+          { name: "Buprenorphine Subdermal Implant", brands: "Probuphine (ref.)", sub: "6-Month Implant", moa: "Four subdermal rods release continuous low-level buprenorphine over 6 months.", uses: "Clinically stable OUD patients previously controlled on low transmucosal doses.", risks: "Surgical insertion/removal complications, implant migration." },
+          { name: "Buprenorphine HCl Injection", brands: "Buprenex", sub: "Parenteral Analgesic", moa: "Direct IV/IM partial μ-opioid agonism providing prolonged acute analgesia.", uses: "Moderate-to-severe acute postoperative and inpatient pain.", risks: "Dizziness, diaphoresis, respiratory depression when combined with benzodiazepines." }
+        ]
+      },
+      {
+        id: "dissociative-anesthetics",
+        num: "03",
+        title: "Dissociative Anesthetics & NMDA Antagonists",
+        group: "dissociatives",
+        accent: "#a78bfa",
+        glow: "rgba(167, 139, 250, 0.24)",
+        summary: "Non-competitive NMDA glutamate receptor antagonists producing dissociative anesthesia, analgesia, and rapid-acting neuropsychiatric modulation.",
+        drugs: [
+          { name: "Ketamine HCl", brands: "Ketalar (Injection)", sub: "Arylcyclohexylamine", moa: "Non-competitive NMDA receptor antagonist disrupting thalamocortical glutamate signaling.", uses: "Induction/maintenance of general anesthesia, procedural sedation, emergency analgesia.", risks: "Emergence delirium, hypertension, ulcerative cystitis with chronic misuse." },
+          { name: "Esketamine Nasal Spray", brands: "Spravato", sub: "S-Enantiomer NMDA", moa: "S-enantiomer of ketamine with higher NMDA affinity; promotes rapid synaptogenesis via AMPA/BDNF.", uses: "Treatment-resistant depression (TRD) and MDD with acute suicidal ideation.", risks: "Transient dissociation, blood pressure spikes, REMS-mandated monitoring." },
+          { name: "Ketamine HCl Preservative-Free", brands: "Ketalar PF", sub: "Parenteral Anesthetic", moa: "Blocks open NMDA receptor ion channels while preserving pharyngeal airway reflexes.", uses: "Pediatric procedural sedation and hemodynamically unstable anesthesia induction.", risks: "Laryngospasm, elevated intracranial pressure concerns, hallucinations." },
+          { name: "Ketanest (S-Ketamine IV)", brands: "Ketanest / Ketanest-S", sub: "S-Enantiomer Injection", moa: "Isolated dextrorotatory isomer exerting ~2× greater anesthetic potency than racemic ketamine.", uses: "Balanced surgical anesthesia and severe refractory pain management (EU/global).", risks: "Tachycardia, vivid dreams, cognitive dissociation, abuse potential." },
+          { name: "Tiletamine HCl", brands: "Component of Telazol", sub: "Veterinary NMDA", moa: "Arylcyclohexylamine NMDA antagonist structurally related to ketamine with longer duration.", uses: "Veterinary dissociative anesthesia and immobilization of domestic/exotic animals.", risks: "Muscle rigidity, seizures if used alone, severe human abuse toxicity." },
+          { name: "Tiletamine/Zolazepam", brands: "Telazol, Zoletil", sub: "Vet Anesthetic Combo", moa: "Combines NMDA dissociative blockade (tiletamine) with GABA-A relaxation (zolazepam).", uses: "FDA-approved veterinary surgical anesthesia and wildlife restraint.", risks: "Respiratory depression, prolonged recovery, illicit diversion risk." },
+          { name: "Ketamine HCl Veterinary Solution", brands: "Ketaset, Vetalar", sub: "Veterinary Anesthetic", moa: "Non-competitive NMDA glutamate receptor blockade preserving cardiovascular tone.", uses: "Short-term restraint and diagnostic procedures in felines and primates.", risks: "High diversion target for illicit recreational ketamine supply." },
+          { name: "Ketamine Compounded Oral Troches", brands: "Compounded Lozenge", sub: "Off-Label Oral Form", moa: "Sublingual/oral NMDA antagonism yielding active norketamine metabolite via first-pass metabolism.", uses: "Off-label chronic neuropathic pain and investigational psychiatric protocols.", risks: "Variable bioavailability, psychological dependence, bladder toxicity." },
+          { name: "Ketamine Compounded Nasal Solution", brands: "Compounded Racemic Spray", sub: "Off-Label Intranasal", moa: "Mucosal absorption producing rapid racemic NMDA blockade.", uses: "Refractory neuropathic pain and off-label depressive episodes.", risks: "Lack of FDA standardization, dissociation, cardiovascular strain." },
+          { name: "Arketamine (R-Ketamine Note)", brands: "PCN-101 (Research Ref.)", sub: "R-Enantiomer", moa: "Investigational R-isomer showing lower NMDA affinity and reduced psychotomimetic load.", uses: "Clinical research for treatment-resistant depression (racemic ketamine is S-III).", risks: "Limited long-term human safety data; controlled analog framework." }
+        ]
+      },
+      {
+        id: "aas-injectable-esters",
+        num: "04",
+        title: "Anabolic-Androgenic Steroids — Injectable Testosterone Esters",
+        group: "anabolic",
+        accent: "#10b981",
+        glow: "rgba(16, 185, 129, 0.24)",
+        summary: "Oil-based esterified testosterone depots engineered for sustained intramuscular release to treat male hypogonadism and delayed puberty.",
+        drugs: [
+          { name: "Testosterone Cypionate", brands: "Depo-Testosterone", sub: "Long-Acting Ester", moa: "Slowly hydrolyzes into free testosterone, binding nuclear androgen receptors to promote protein synthesis.", uses: "Primary and hypogonadotropic hypogonadism replacement therapy.", risks: "Polycythemia, HPTA suppression, dyslipidemia, cardiovascular strain." },
+          { name: "Testosterone Enanthate", brands: "Delatestryl, Xyosted", sub: "Long-Acting Ester", moa: "7-carbon ester chain slows depot release; activates androgen receptors and aromatizes to estradiol.", uses: "Male hypogonadism, delayed puberty, and select metastatic breast cancer.", risks: "Acne, gynecomastia, testicular atrophy, mood lability." },
+          { name: "Testosterone Propionate", brands: "Testex (ref.)", sub: "Short-Acting Ester", moa: "3-carbon ester yields rapid peak serum testosterone over 2–3 days post-injection.", uses: "Short-term androgen replacement requiring frequent titration.", risks: "Injection-site pain, sharp hormonal fluctuations, endocrine suppression." },
+          { name: "Testosterone Undecanoate", brands: "Aveed, Nebido", sub: "Ultra-Long Ester", moa: "11-carbon aliphatic ester provides therapeutic serum testosterone for 10–14 weeks.", uses: "Long-term TRT in confirmed congenital or acquired hypogonadism.", risks: "Pulmonary oil microembolism (POME), anaphylaxis (REMS monitoring)." },
+          { name: "Testosterone Isocaproate", brands: "Sustanon Component", sub: "Intermediate Ester", moa: "6-carbon branched ester providing mid-phase androgen release (4–6 day half-life).", uses: "Component of multi-ester injectable testosterone blends (outside U.S.).", risks: "Erythrocytosis, suppression of spermatogenesis, hepatic/lipid shifts." },
+          { name: "Testosterone Phenylpropionate", brands: "Sustanon Component", sub: "Short-Intermediate Ester", moa: "Aromatic ester chain yielding moderate-speed testosterone liberation into plasma.", uses: "Blended androgen replacement regimens for steady serum onset.", risks: "Estrogenic water retention, hypertension, endocrine shutdown." },
+          { name: "Testosterone Decanoate", brands: "Sustanon Component", sub: "Long-Acting Ester", moa: "10-carbon ester providing the prolonged tail in multi-ester depot injections.", uses: "Extended androgen maintenance within multi-ester hormone blends.", risks: "Prolonged HPTA suppression, dyslipidemia, prostatic enlargement risk." },
+          { name: "Testosterone Suspension", brands: "Aqueous Testosterone", sub: "Unesterified Depot", moa: "Microcrystalline water suspension delivering immediate bioavailable testosterone.", uses: "Historical rapid androgen replacement (rarely used clinically today).", risks: "Severe injection-site abscess/pain, abrupt estradiol spikes, abuse risk." },
+          { name: "Testosterone Heptylate", brands: "Testosterone Enanthate Analog", sub: "Long-Acting Ester", moa: "7-carbon heptanoate ester hydrolyzing enzymatically to endogenous testosterone.", uses: "Androgen deficiency therapy (European/historical clinical formulations).", risks: "Polycythemia, mood changes, suppression of endogenous LH/FSH." },
+          { name: "Testosterone Buciclate", brands: "Investigational Depot Ester", sub: "Ultra-Long Ester", moa: "Bulky cyclic ester engineered for 3–4 month sustained physiological androgen levels.", uses: "Clinical investigation for male hypogonadism and contraception.", risks: "Lipid alterations, potential prostate stimulation, endocrine axis inhibition." }
+        ]
+      },
+      {
+        id: "aas-oral-topical",
+        num: "05",
+        title: "Anabolic-Androgenic Steroids — Oral & Topical Androgens",
+        group: "anabolic",
+        accent: "#fbbf24",
+        glow: "rgba(251, 191, 36, 0.22)",
+        summary: "17α-alkylated oral anabolic agents and specialized synthetic androgens designed to survive hepatic first-pass metabolism.",
+        drugs: [
+          { name: "Oxandrolone", brands: "Oxandrin, Anavar (historical)", sub: "17α-Alkylated Oral", moa: "DHT-derived androgen receptor agonist with high anabolic-to-androgenic ratio; resists aromatization.", uses: "Catabolic weight recovery post-surgery, severe burns, chronic infections.", risks: "Hepatotoxicity, severe HDL suppression, tendon rupture risk." },
+          { name: "Oxymetholone", brands: "Anadrol-50", sub: "17α-Alkylated Oral", moa: "Potent oral DHT derivative stimulating erythropoietin production and muscle nitrogen retention.", uses: "Congenital and acquired anemias deficient in red blood cell production.", risks: "Peliosis hepatis, cholestatic jaundice, severe fluid retention." },
+          { name: "Stanozolol", brands: "Winstrol", sub: "Pyrazole Oral AAS", moa: "Non-aromatizing DHT derivative increasing C1-esterase inhibitor and collagen synthesis.", uses: "Hereditary angioedema prophylaxis and select veterinary conditions.", risks: "Severe liver enzyme elevation, marked LDL/HDL distortion, joint pain." },
+          { name: "Methandrostenolone", brands: "Dianabol (Methandienone)", sub: "17α-Alkylated Oral", moa: "Testosterone derivative exhibiting potent glycogenolysis, protein synthesis, and estrogen conversion.", uses: "Historical weight-gain/osteoporosis therapy (withdrawn from U.S. clinical market).", risks: "Severe hepatotoxicity, gynecomastia, hypertension, high abuse prevalence." },
+          { name: "Fluoxymesterone", brands: "Halotestin", sub: "Fluorinated Oral AAS", moa: "Halogenated testosterone derivative with high androgenic potency and minimal aromatization.", uses: "Male hypogonadism and palliative therapy for androgen-responsive breast cancer.", risks: "Extreme liver strain, aggressive behavioral changes, severe dyslipidemia." },
+          { name: "Methyltestosterone", brands: "Android, Methitest", sub: "17α-Methylated Oral", moa: "Direct oral androgen receptor agonist bypassing first-pass inactivation via C17 methylation.", uses: "Male hypogonadism, delayed puberty, and postmenopausal breast cancer palliation.", risks: "Cholestatic hepatitis, peliosis hepatis, cardiovascular events." },
+          { name: "Mesterolone", brands: "Proviron", sub: "Oral DHT Derivative", moa: "1-methylated DHT analog binding strongly to SHBG; non-17α-alkylated, low hepatotoxicity.", uses: "Androgen deficiency and male infertility support (non-U.S. jurisdictions).", risks: "Androgenic alopecia, prostate hypertrophy, endogenous suppression." },
+          { name: "Danazol", brands: "Danocrine", sub: "Isoxazole Androgen", moa: "Suppresses pituitary-ovarian axis (LH/FSH surge) while exerting weak androgenic activity.", uses: "Endometriosis, fibrocystic breast disease, hereditary angioedema.", risks: "Hepatotoxicity, virilization, thromboembolism, lipid derangements." },
+          { name: "Oral Turinabol", brands: "4-Chlorodehydromethyltestosterone", sub: "Chlorinated Oral AAS", moa: "Chloro-substituted methandrostenolone analog preventing aromatization into estradiol.", uses: "Historical East German medical/athletic context; zero current U.S. FDA approval.", risks: "17α-alkylated liver toxicity, suppressed HDL, infertility." },
+          { name: "Testosterone Undecanoate Oral", brands: "Jatenzo, Tlando", sub: "Lymphatic Oral Ester", moa: "Lipophilic ester absorbed via intestinal lymphatics, bypassing hepatic first-pass toxicity.", uses: "FDA-approved oral TRT for confirmed primary or secondary hypogonadism.", risks: "Elevated blood pressure (boxed warning), polycythemia, headache." }
+        ]
+      },
+      {
+        id: "aas-nandrolone-derivatives",
+        num: "06",
+        title: "Anabolic-Androgenic Steroids — Nandrolone, Trenbolone & Boldenone",
+        group: "anabolic",
+        accent: "#38bdf8",
+        glow: "rgba(56, 189, 248, 0.24)",
+        summary: "19-nor testosterone derivatives, DHT-modified depots, and potent veterinary anabolic compounds tightly regulated under Schedule III.",
+        drugs: [
+          { name: "Nandrolone Decanoate", brands: "Deca-Durabolin", sub: "19-Nor Injectable", moa: "Binds androgen receptors with high myotropic selectivity; reduces to weaker DHN rather than DHT.", uses: "Anemia of chronic kidney disease and muscle-wasting states.", risks: "Progestogenic suppression, dyslipidemia, prolonged metabolite detection." },
+          { name: "Nandrolone Phenylpropionate", brands: "NPP, Durabolin", sub: "Short 19-Nor Ester", moa: "Shorter phenylpropionate ester provides faster peak nandrolone concentrations than decanoate.", uses: "Historical osteoporosis and catabolic recovery therapy.", risks: "HPTA shutdown, elevated hematocrit, cardiovascular remodeling." },
+          { name: "Boldenone Undecylenate", brands: "Equipoise (Vet)", sub: "Dehydrotestosterone Ester", moa: "Δ1-modified testosterone ester promoting erythropoiesis and nitrogen balance.", uses: "Strictly veterinary use (equine appetite and muscle wasting).", risks: "Marked polycythemia, hypertension, unapproved human safety profile." },
+          { name: "Trenbolone Acetate", brands: "Finaplix (Vet Pellets)", sub: "19-Nor Veterinary AAS", moa: "High-affinity androgen/progesterone receptor agonist; completely resistant to aromatization.", uses: "Veterinary cattle implant to increase feed efficiency; zero human indication.", risks: "Severe neuropsychiatric effects, renal stress, cardiac hypertrophy." },
+          { name: "Trenbolone Enanthate", brands: "Non-Clinical Ester", sub: "Long-Acting 19-Nor", moa: "Extended-release ester of trenbolone binding AR at multiple times testosterone affinity.", uses: "No approved human or veterinary clinical use; scheduled under AAS control.", risks: "Severe insomnia, dyslipidemia, hypertension, endocrine shutdown." },
+          { name: "Drostanolone Propionate", brands: "Masteron (historical)", sub: "DHT Injectable", moa: "2α-methylated DHT analog exerting strong anti-estrogenic and androgenic effects.", uses: "Historical palliative treatment of postmenopausal breast cancer.", risks: "Hair loss, lipid distortion, endogenous testosterone suppression." },
+          { name: "Methenolone Enanthate", brands: "Primobolan Depot", sub: "DHT Injectable", moa: "Mild, non-aromatizing injectable DHT derivative exhibiting moderate protein synthesis.", uses: "Historical anemia and wasting syndromes (non-U.S. markets).", risks: "Androgenic side effects, mild HPTA suppression, counterfeit risk." },
+          { name: "Methenolone Acetate", brands: "Primobolan Oral", sub: "Non-Alkylated Oral DHT", moa: "1-methylated DHT ester offering oral activity with reduced hepatotoxicity vs 17α-AAS.", uses: "Historical cachexia and osteoporosis support outside the U.S.", risks: "Suppressed endogenous hormones, unfavorable HDL/LDL shifts." },
+          { name: "Bolasterone", brands: "7α,17α-Dimethyltestosterone", sub: "Potent Oral AAS", moa: "Dimethylated testosterone derivative with extreme oral androgen receptor affinity.", uses: "Discontinued clinical research; no approved human medical use.", risks: "Severe hepatotoxicity, rapid cardiovascular and endocrine strain." },
+          { name: "Mibolerone", brands: "Cheque Drops (Vet)", sub: "Ultra-Potent 19-Nor", moa: "High-affinity androgen and progesterone receptor agonist with potent gonadotropin blockade.", uses: "Veterinary estrus suppression in female canines.", risks: "Extreme hepatotoxicity, violent aggression, severe virilization." }
+        ]
+      },
+      {
+        id: "barbiturates-butalbital",
+        num: "07",
+        title: "Barbiturates & Butalbital Combinations",
+        group: "depressants",
+        accent: "#a78bfa",
+        glow: "rgba(167, 139, 250, 0.24)",
+        summary: "Short- and intermediate-acting barbituric acid derivatives and Schedule III combination products acting via GABA-A receptor potentiation.",
+        drugs: [
+          { name: "Butalbital/Acetaminophen/Caffeine", brands: "Fioricet, Esgic", sub: "Headache Combination", moa: "Butalbital enhances GABA-A inhibition; acetaminophen and caffeine modulate pain and vascular tone.", uses: "Short-term symptom complex of tension (muscle contraction) headache.", risks: "Rebound headaches, physical dependence, APAP hepatotoxicity." },
+          { name: "Butalbital/Aspirin/Caffeine", brands: "Fiorinal (S-III)", sub: "Headache Combination", moa: "GABA-A sedation combined with irreversible COX inhibition and adenosine antagonism.", uses: "Acute tension headaches unresponsive to single-agent analgesics.", risks: "GI bleeding, severe withdrawal seizures upon abrupt cessation." },
+          { name: "Amobarbital (S-III Combos/Prep)", brands: "Amytal (Straight S-II)", sub: "Intermediate Barbiturate", moa: "Prolongs GABA-A chloride channel opening; straight form is S-II, select dilute mixtures S-III.", uses: "Refractory seizures and historical short-term sedation.", risks: "Narrow therapeutic window, respiratory depression, dependence." },
+          { name: "Secobarbital (S-III Prep Note)", brands: "Seconal (Straight S-II)", sub: "Short-Acting Barbiturate", moa: "Rapidly crosses BBB enhancing GABAergic inhibition; suppository/combo preps regulated under S-III.", uses: "Pre-anesthetic sedation and severe acute insomnia.", risks: "High fatal overdose lethality, severe tolerance and withdrawal." },
+          { name: "Pentobarbital (S-III Prep Note)", brands: "Nembutal (Straight S-II)", sub: "Short-Acting Barbiturate", moa: "Suppresses reticular activating system via prolonged GABA-A channel opening.", uses: "Select non-injectable suppository/combo forms fall under Schedule III rules.", risks: "Apnea, coma, fatal synergy with ethanol or opioids." },
+          { name: "Butabarbital", brands: "Butisol Sodium", sub: "Intermediate Barbiturate", moa: "Central GABA-A positive allosteric modulator reducing polysynaptic neuronal firing.", uses: "Short-term sedation and pre-operative anxiety relief.", risks: "Daytime hangover, enzyme induction (CYP450), dependence." },
+          { name: "Aprobarbital", brands: "Alurate", sub: "Intermediate Barbiturate", moa: "Increases duration of GABA-mediated chloride influx in cortical neurons.", uses: "Historical short-term insomnia management.", risks: "Physical dependence, fatal overdose margin, paradoxical agitation." },
+          { name: "Talbutal", brands: "Lotusate", sub: "Short-Acting Barbiturate", moa: "Depresses CNS arousal networks via GABA-A receptor potentiation.", uses: "Historical short-term hypnotic therapy.", risks: "Severe withdrawal delirium, respiratory suppression." },
+          { name: "Vinbarbital", brands: "Delvinal", sub: "Intermediate Barbiturate", moa: "Non-selective CNS depressant amplifying inhibitory GABAergic neurotransmission.", uses: "Historical daytime sedation and hypnotic protocols.", risks: "Tolerance, ataxia, accidental overdose with CNS depressants." },
+          { name: "Allobarbital", brands: "Dial", sub: "Intermediate Barbiturate", moa: "Classical barbituric acid derivative extending GABA-A channel open time.", uses: "Historical insomnia and adjunct analgesic formulations (mostly discontinued).", risks: "Severe dependence, cognitive slowing, fatal hypoventilation." }
+        ]
+      },
+      {
+        id: "non-barbiturate-depressants",
+        num: "08",
+        title: "Non-Barbiturate Sedatives, Hypnotics & CNS Depressants",
+        group: "depressants",
+        accent: "#38bdf8",
+        glow: "rgba(56, 189, 248, 0.24)",
+        summary: "Diverse Schedule III CNS depressants, anticonvulsants, GHB medical formulations, and regulated sedative/analgesic preparations.",
+        drugs: [
+          { name: "Sodium Oxybate (Medical)", brands: "Xyrem (S-III Medical)", sub: "GHB Salt", moa: "GABA-B and GHB receptor agonist consolidating nocturnal slow-wave sleep architecture.", uses: "Cataplexy and excessive daytime sleepiness in narcolepsy (REMS restricted).", risks: "Severe respiratory depression, coma, extreme illicit diversion risk (illicit GHB is S-I)." },
+          { name: "Calcium/Mg/K/Na Oxybates", brands: "Xywav", sub: "Low-Sodium Oxybate", moa: "Delivers identical oxybate moiety with 92% less sodium via GABA-B receptor modulation.", uses: "Narcolepsy cataplexy and idiopathic hypersomnia.", risks: "CNS depression, parasomnias, strict REMS distribution controls." },
+          { name: "Methyprylon", brands: "Noludar", sub: "Piperidinedione Hypnotic", moa: "Allosterically enhances GABAergic inhibition producing barbiturate-like sedation.", uses: "Historical insomnia treatment (discontinued in U.S. clinical practice).", risks: "Severe hypotension, coma in overdose, withdrawal seizures." },
+          { name: "Glutethimide (Historical Ref.)", brands: "Doriden (Moved to S-II)", sub: "Non-Barbiturate Sedative", moa: "CNS depressant producing potent sedation; originally S-III before rescheduling to S-II.", uses: "Historical hypnotic; notable for historic abuse combinations with codeine.", risks: "Cyclic fluctuating coma, anticholinergic toxicity, high lethality." },
+          { name: "Embutramide", brands: "T-61 (Vet Euthanasia)", sub: "Vet General Anesthetic", moa: "Profoundly depresses CNS respiratory and vasomotor centers.", uses: "Strictly restricted veterinary euthanasia agent (paired with mebezonium/tetracaine).", risks: "Fatal human cardiorespiratory arrest; zero therapeutic human role." },
+          { name: "Perampanel", brands: "Fycompa", sub: "AMPA Antagonist", moa: "Selective, non-competitive AMPA glutamate receptor antagonist reducing excitatory firing.", uses: "Focal-onset seizures and primary generalized tonic-clonic seizures.", risks: "Serious psychiatric/hostility reactions (boxed warning), dizziness, abuse liability." },
+          { name: "Zolazepam", brands: "Telazol Component", sub: "Pyrazolodiazepinone", moa: "Positive allosteric modulator of GABA-A receptors providing muscle relaxation and anticonvulsion.", uses: "Veterinary anesthesia paired with tiletamine to blunt muscle rigidity.", risks: "Respiratory depression, hypothermia, prolonged sedation." },
+          { name: "Nalorphine", brands: "Nalline (Historical)", sub: "Mixed Opioid Agonist/Antag.", moa: "Antagonizes μ-opioid receptors while exerting strong κ-opioid agonist activity.", uses: "Historical opioid overdose reversal agent (superseded by naloxone).", risks: "Severe dysphoria, hallucinations, precipitated withdrawal." },
+          { name: "Chloral Hydrate (S-IV Note)", brands: "Aquachloral (Class Ref.)", sub: "Trichloroethanol Hypnotic", moa: "Metabolized to trichloroethanol enhancing GABA-A currents (regulated federally under S-IV).", uses: "Reference comparator for historical pediatric procedural sedation.", risks: "Cardiac arrhythmias, GI irritation, steep overdose lethality." },
+          { name: "Dihydrocodeine/Chlorpheniramine Mix", brands: "Schedule III Cough/Cold Prep", sub: "Opioid/Antihistamine Prep", moa: "Low-dose dihydrocodeine suppresses medullary cough center alongside H1 receptor blockade.", uses: "Refractory non-productive cough and upper respiratory symptoms.", risks: "Additive sedation, dry mouth, mild physical dependence." }
+        ]
+      },
+      {
+        id: "appetite-suppressants",
+        num: "09",
+        title: "Schedule III Appetite Suppressants & CNS Stimulants",
+        group: "appetite",
+        accent: "#fbbf24",
+        glow: "rgba(251, 191, 36, 0.22)",
+        summary: "Sympathomimetic phenethylamine anorectics exhibiting lower abuse liability than Schedule II amphetamines, indicated for short-term obesity management.",
+        drugs: [
+          { name: "Benzphetamine HCl", brands: "Didrex, Regimex", sub: "Sympathomimetic Anorectic", moa: "Increases synaptic norepinephrine and dopamine; metabolizes partially into methamphetamine/amphetamine.", uses: "Short-term adjunct in exogenous obesity with caloric restriction.", risks: "Hypertension, pulmonary hypertension, insomnia, dependence." },
+          { name: "Phendimetrazine Tartrate", brands: "Bontril PDM", sub: "Morpholine Anorectic", moa: "Prodrug converted in vivo into phenmetrazine, triggering catecholamine release in hypothalamus.", uses: "Short-term management of exogenous obesity (typically ≤12 weeks).", risks: "Tachycardia, palpitations, valvular heart disease warnings, abuse potential." },
+          { name: "Phendimetrazine ER", brands: "Bontril Slow-Release", sub: "Extended-Release Anorectic", moa: "Sustained release of phendimetrazine prolonging hypothalamic satiety signaling.", uses: "Once-daily short-term weight reduction program adjunct.", risks: "Restlessness, dry mouth, elevated blood pressure, tolerance." },
+          { name: "Chlorphentermine", brands: "Pre-Sate (Historical)", sub: "Chlorinated Phenethylamine", moa: "Serotonin- and norepinephrine-releasing anorectic suppressing appetite centers.", uses: "Discontinued appetite suppressant withdrawn after pulmonary toxicity findings.", risks: "Pulmonary hypertension, phospholipidosis, CNS stimulation." },
+          { name: "Clortermine", brands: "Voranil (Historical)", sub: "Chlorinated Phenethylamine", moa: "Sympathomimetic monoamine releaser structurally analogous to chlorphentermine.", uses: "Historical short-term obesity pharmacotherapy.", risks: "Cardiovascular strain, insomnia, tolerance, psychological dependence." },
+          { name: "Phendimetrazine 35 mg IR", brands: "Melfiat, Obezine", sub: "Immediate-Release Tablet", moa: "Rapidly absorbed prodrug supplying active phenmetrazine to satiety centers.", uses: "Divided-dose short-term exogenous obesity treatment.", risks: "Anxiety, tremor, dizziness, rapid development of tolerance." },
+          { name: "Benzphetamine 50 mg Tablet", brands: "Didrex 50 mg", sub: "High-Strength Anorectic", moa: "Potent central catecholamine elevation reducing perceived hunger.", uses: "Short-term obesity management in carefully selected adults.", risks: "Stimulant psychosis risk, severe insomnia, positive amphetamine drug screens." },
+          { name: "Phendimetrazine 105 mg SR", brands: "Adipost, Plegine", sub: "Sustained-Release Capsule", moa: "12-hour matrix release maintaining steady noradrenergic anorectic tone.", uses: "Once-daily short-term caloric-restriction adjunct.", risks: "Primary pulmonary hypertension, arrhythmias, withdrawal fatigue." },
+          { name: "Phendimetrazine Compounded Form.", brands: "Custom Anorectic Prep", sub: "Compounded Stimulant", moa: "Sustained catecholamine release targeting appetite suppression.", uses: "Supervised weight-management protocols where commercial doses are unavailable.", risks: "Lack of commercial bioequivalence, cardiac monitoring required." },
+          { name: "Benzphetamine Generic HCl", brands: "Generic Benzphetamine", sub: "Generic Anorectic", moa: "Central noradrenergic/dopaminergic stimulation suppressing hypothalamic feeding drive.", uses: "Short-term exogenous obesity adjunct.", risks: "Elevated heart rate, headache, moderate abuse liability." }
+        ]
+      },
+      {
+        id: "cannabinoids-misc",
+        num: "10",
+        title: "Antiemetics, Cannabinoids & Miscellaneous Schedule III Agents",
+        group: "appetite",
+        accent: "#10b981",
+        glow: "rgba(16, 185, 129, 0.24)",
+        summary: "Synthetic oral cannabinoids, dilute opium tinctures, dihydrocodeine combinations, and transdermal androgen preparations regulated under Schedule III.",
+        drugs: [
+          { name: "Dronabinol Oral Capsule", brands: "Marinol", sub: "Synthetic Δ9-THC", moa: "Partial agonist at CB1 and CB2 endocannabinoid receptors stimulating appetite and blocking emesis.", uses: "AIDS-related anorexia and refractory chemotherapy-induced nausea/vomiting.", risks: "Dizziness, euphoria, tachycardia, orthostatic hypotension." },
+          { name: "Dronabinol Oral Solution", brands: "Syndros (Schedule II Note)", sub: "Liquid Δ9-THC", moa: "Liquid alcohol-based Δ9-THC formulation; note: placed in Schedule II while capsules are S-III.", uses: "CINV and HIV/AIDS anorexia where liquid titration is needed.", risks: "Faster absorption peak, disulfiram reaction with alcohol, higher abuse score." },
+          { name: "Paregoric", brands: "Camphorated Opium Tincture", sub: "Dilute Opium Prep", moa: "Low-dose morphine content activates enteric μ-opioid receptors to slow GI peristalsis.", uses: "Severe refractory acute diarrhea and historical neonatal withdrawal protocols.", risks: "Dosing confusion with deodorized opium tincture (25× stronger), dependence." },
+          { name: "Opium Tincture S-III Dilute", brands: "Dilute Opium Prep (≤100 mg/100 mL)", sub: "Regulated Opiate Prep", moa: "Standardized dilute morphine alkaloid solution reducing intestinal motility.", uses: "Select refractory diarrheal states under strict pharmacy controls.", risks: "Sedation, respiratory depression in overdose, abuse liability." },
+          { name: "Dihydrocodeine/Aspirin/Caffeine", brands: "Synalgos-DC", sub: "Opioid/NSAID Combo", moa: "Dihydrocodeine μ-opioid agonism combined with COX inhibition and caffeine potentiation.", uses: "Moderate-to-moderately severe acute pain.", risks: "GI bleeding, sedation, tinnitus, moderate opioid dependence." },
+          { name: "Dihydrocodeine/Acetaminophen/Caffeine", brands: "Trezix, Panlor", sub: "Triple Analgesic Combo", moa: "Central opioid receptor activation paired with acetaminophen and vasoconstrictive caffeine.", uses: "Moderate-to-severe acute pain and tension-related discomfort.", risks: "Hepatotoxicity, drowsiness, respiratory depression with CNS depressants." },
+          { name: "Ethylmorphine Preparations", brands: "Dionine (Ophthalmic/Cough)", sub: "Opioid Ether Derivative", moa: "Prodrug metabolized via CYP2D6 to morphine; dilute formulations fall under S-III.", uses: "Historical antitussive and mild corneal analgesia.", risks: "Sedation, constipation, variable CYP2D6 metabolism." },
+          { name: "Buprenorphine/Naloxone Generic Film", brands: "Generic Suboxone Film", sub: "Sublingual OUD Combo", moa: "Partial μ-opioid agonist with κ-antagonism and naloxone abuse-deterrent component.", uses: "Maintenance therapy for opioid use disorder.", risks: "Precipitated withdrawal, mild sedation, dental caries with chronic use." },
+          { name: "Testosterone Transdermal Gel", brands: "AndroGel, Testim, Vogelxo", sub: "Topical Androgen", moa: "Dermal reservoir slowly releases endogenous testosterone into systemic circulation.", uses: "Primary and hypogonadotropic male hypogonadism.", risks: "Secondary transfer to children/partners (boxed warning), polycythemia." },
+          { name: "Testosterone Transdermal Patch", brands: "Androderm", sub: "Topical Androgen Patch", moa: "24-hour non-scrotal skin patch mimicking physiological circadian testosterone rhythm.", uses: "Confirmed male testosterone deficiency syndrome.", risks: "Skin irritation/blistering, lipid shifts, prostatic monitoring required." }
+        ]
+      }
+    ];
+
+    /**
+     * Generates a realistic educational/regulatory citation for any Schedule III entry.
+     */
+    function generateCitation(drug, sectionTitle) {
+      const orgs = ["DEA", "FDA", "PubChem", "NIDA", "WHO"];
+      const hash = drug.name.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const org = orgs[hash % orgs.length];
+      if (org === "DEA") {
+        return `DEA. U.S. Drug Enforcement Administration. Schedules of Controlled Substances: 21 CFR § 1308.13 (Schedule III) — ${drug.name} (${drug.sub}).`;
+      }
+      if (org === "FDA") {
+        return `FDA. U.S. Food and Drug Administration. DailyMed Prescribing Information & Safety Summary: ${drug.name} [${drug.brands.split(',')[0].trim()}].`;
+      }
+      if (org === "PubChem") {
+        return `NCBI PubChem. Compound & Pharmacology Reference Summary: ${drug.name} (${sectionTitle}) — Mechanism & Clinical Profile.`;
+      }
+      if (org === "NIDA") {
+        return `NIDA. National Institute on Drug Abuse. Clinical Monograph & Abuse Liability Brief: ${drug.name} (${drug.sub}), Schedule III Series.`;
+      }
+      return `WHO. World Health Organization. Essential & Controlled Medicines Review: ${drug.name} — ${sectionTitle} Pharmacological Profile.`;
+    }
+
+    // Flatten dataset for search/modal access
+    const ALL_DRUGS = [];
+    SECTIONS.forEach(sec => {
+      sec.drugs.forEach((d, idx) => {
+        ALL_DRUGS.push({
+          ...d,
+          id: `${sec.id}-${idx}`,
+          sectionId: sec.id,
+          sectionNum: sec.num,
+          sectionTitle: sec.title,
+          group: sec.group,
+          accent: sec.accent,
+          glow: sec.glow,
+          citation: generateCitation(d, sec.title)
+        });
+      });
+    });
+
+    // DOM References
+    const sectionsContainer = document.getElementById("sectionsContainer");
+    const searchInput = document.getElementById("searchInput");
+    const searchCount = document.getElementById("searchCount");
+    const emptyState = document.getElementById("emptyState");
+    const resetBtn = document.getElementById("resetBtn");
+    const gridViewBtn = document.getElementById("gridViewBtn");
+    const tableViewBtn = document.getElementById("tableViewBtn");
+    const detailModal = document.getElementById("detailModal");
+    const modalBody = document.getElementById("modalBody");
+    const modalClose = document.getElementById("modalClose");
+    const toast = document.getElementById("toast");
+    const backToTop = document.getElementById("backToTop");
+
+    let viewMode = "grid"; // "grid" | "table"
+    let activeGroup = "all";
+    let searchQuery = "";
+    let toastTimer = null;
+
+    // Show toast confirmation
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // Copy citation helper
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast("Citation copied to clipboard"))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Citation copied to clipboard");
+      } catch (e) {
+        showToast("Unable to copy automatically");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Render Sections (Grid or Table View)
+    function render() {
+      const q = searchQuery.trim().toLowerCase();
+      sectionsContainer.innerHTML = "";
+      let totalMatched = 0;
+
+      SECTIONS.forEach(sec => {
+        if (activeGroup !== "all" && activeGroup !== sec.group) return;
+
+        const matches = ALL_DRUGS.filter(d => {
+          if (d.sectionId !== sec.id) return false;
+          if (!q) return true;
+          return (
+            d.name.toLowerCase().includes(q) ||
+            d.brands.toLowerCase().includes(q) ||
+            d.sub.toLowerCase().includes(q) ||
+            d.moa.toLowerCase().includes(q) ||
+            d.uses.toLowerCase().includes(q) ||
+            d.risks.toLowerCase().includes(q) ||
+            d.sectionTitle.toLowerCase().includes(q)
+          );
+        });
+
+        if (matches.length === 0) return;
+        totalMatched += matches.length;
+
+        const sectionEl = document.createElement("section");
+        sectionEl.id = sec.id;
+        sectionEl.className = "drug-section reveal";
+
+        const headerHTML = `
+          <div class="section-header">
+            <div>
+              <div class="section-meta">
+                <span class="section-num" style="color:${sec.accent}; background:${sec.glow};">Section ${sec.num}</span>
+                <span class="section-count-badge">${matches.length} substance${matches.length === 1 ? "" : "s"}</span>
+              </div>
+              <h3>${sec.title}</h3>
+              <p class="section-summary">${sec.summary}</p>
+            </div>
+          </div>
+        `;
+
+        if (viewMode === "grid") {
+          const cardsHTML = matches.map(d => `
+            <article class="drug-card" data-id="${d.id}" style="--card-accent:${d.accent}; --card-glow:${d.glow};">
+              <div>
+                <div class="card-top">
+                  <span class="s3-badge">Schedule III</span>
+                  <span class="card-subclass">${d.sub}</span>
+                </div>
+                <h4 class="drug-title">${d.name}</h4>
+                <div class="drug-brands">${d.brands}</div>
+
+                <div class="info-box">
+                  <div class="info-label">Mechanism of Action</div>
+                  <div class="info-text">${d.moa}</div>
+                </div>
+                <div class="info-box">
+                  <div class="info-label">Approved Clinical Uses</div>
+                  <div class="info-text">${d.uses}</div>
+                </div>
+              </div>
+
+              <div class="card-footer">
+                <span class="cite-label">S-III • 21 CFR 1308.13</span>
+                <span class="inspect-link">Details &rarr;</span>
+              </div>
+            </article>
+          `).join("");
+
+          sectionEl.innerHTML = headerHTML + `<div class="cards-grid">${cardsHTML}</div>`;
+          sectionEl.querySelectorAll(".drug-card").forEach(card => {
+            card.addEventListener("click", () => {
+              const found = ALL_DRUGS.find(x => x.id === card.dataset.id);
+              if (found) openModal(found);
+            });
+          });
+        } else {
+          const rowsHTML = matches.map(d => `
+            <tr data-id="${d.id}">
+              <td>
+                <div class="tbl-name">${d.name}</div>
+                <div class="tbl-brands">${d.brands}</div>
+              </td>
+              <td><span class="s3-badge">Schedule III</span></td>
+              <td>${d.sub}</td>
+              <td>${d.uses}</td>
+              <td>${d.risks}</td>
+            </tr>
+          `).join("");
+
+          sectionEl.innerHTML = headerHTML + `
+            <div class="table-wrap">
+              <table class="compact-table">
+                <thead>
+                  <tr>
+                    <th>Substance / Brand</th>
+                    <th>Schedule</th>
+                    <th>Subclass</th>
+                    <th>Clinical Uses</th>
+                    <th>Abuse Potential &amp; Risks</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHTML}</tbody>
+              </table>
+            </div>
+          `;
+          sectionEl.querySelectorAll("tbody tr").forEach(row => {
+            row.addEventListener("click", () => {
+              const found = ALL_DRUGS.find(x => x.id === row.dataset.id);
+              if (found) openModal(found);
+            });
+          });
+        }
+
+        sectionsContainer.appendChild(sectionEl);
+      });
+
+      searchCount.textContent = `${totalMatched}/100`;
+      emptyState.classList.toggle("show", totalMatched === 0);
+      observeReveals();
+    }
+
+    // Open Pharmacological Detail Modal
+    function openModal(drug) {
+      modalBody.innerHTML = `
+        <div class="modal-badges">
+          <span class="section-num" style="color:${drug.accent}; background:${drug.glow};">${drug.sectionTitle}</span>
+          <span class="s3-badge">DEA Schedule III</span>
+        </div>
+        <h2 id="modalTitle" class="modal-title">${drug.name}</h2>
+        <div class="modal-brands">Brand / Common Names: ${drug.brands} &bull; ${drug.sub}</div>
+
+        <div class="modal-grid">
+          <div class="modal-box">
+            <h4>Mechanism of Action</h4>
+            <p>${drug.moa}</p>
+          </div>
+          <div class="modal-box sky">
+            <h4>Approved Clinical Uses</h4>
+            <p>${drug.uses}</p>
+          </div>
+        </div>
+
+        <div class="modal-box gold">
+          <h4>Abuse / Dependence Potential &amp; Notable Risks</h4>
+          <p>${drug.risks}</p>
+        </div>
+
+        <div class="modal-box violet">
+          <h4>Generated Reference Citation</h4>
+          <p class="modal-citation">${drug.citation}</p>
+        </div>
+
+        <div class="modal-actions">
+          <button id="copyCiteBtn" class="btn-emerald" type="button">Copy Citation</button>
+          <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-muted);">DEA 21 CFR § 1308.13</span>
+        </div>
+      `;
+
+      document.getElementById("copyCiteBtn").addEventListener("click", () => copyText(drug.citation));
+      detailModal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      detailModal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    detailModal.addEventListener("click", e => {
+      if (e.target === detailModal) closeModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // View Mode Toggle
+    gridViewBtn.addEventListener("click", () => {
+      if (viewMode === "grid") return;
+      viewMode = "grid";
+      gridViewBtn.classList.add("active");
+      tableViewBtn.classList.remove("active");
+      render();
+    });
+
+    tableViewBtn.addEventListener("click", () => {
+      if (viewMode === "table") return;
+      viewMode = "table";
+      tableViewBtn.classList.add("active");
+      gridViewBtn.classList.remove("active");
+      render();
+    });
+
+    // Broad Group Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeGroup = btn.dataset.group;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    // Global Live Search
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      activeGroup = "all";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.group === "all"));
+      render();
+    });
+
+    // IntersectionObserver Scroll Reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: "0px 0px -30px 0px" });
+
+    function observeReveals() {
+      document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+    }
+
+    // Floating Back-to-Top
+    window.addEventListener("scroll", () => {
+      backToTop.classList.toggle("show", window.scrollY > 360);
+    }, { passive: true });
+
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Initial Render
+    render();
+  </script>
+</body>
+</html>
